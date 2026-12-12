@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race Strategy Simulator | Beyond 140.6</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5f1;color:#151516;font:17px/1.5 Arial,sans-serif}
+main,nav{width:min(92%,1100px);margin:auto}
+nav{display:flex;justify-content:space-between;align-items:center;padding:24px 0;border-bottom:2px solid}
+a{color:inherit;font-weight:bold;text-underline-offset:4px}
+strong,small,dt,button{font:bold 13px Arial;letter-spacing:1px;text-transform:uppercase}
+h1,h2{font:italic 900 clamp(34px,5vw,68px)/1 Arial,sans-serif;letter-spacing:-.05em;margin:32px 0 12px}
+h1 span{color:#bc1424}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin:32px 0}
+form,section{padding:clamp(18px,3vw,40px);background:white;min-width:0}
+section{background:#141416;color:white}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+label{display:flex;flex-direction:column;font-weight:bold;font-size:15px;gap:6px}
+input,select,button{padding:12px;border:1px solid #999;border-radius:3px;width:100%;color:inherit;background:white}
+input,select{margin-top:auto;font:17px Arial}
+button{cursor:pointer;background:#bd1424;color:white;border:none;margin-top:22px}
+button:hover{background:#921020}
+.wide{grid-column:1/-1}
+h2{margin:12px 0;color:#ff5963;font-variant-numeric:tabular-nums}
+#chart{display:flex;height:14px;overflow:hidden;margin:24px 0}
+dl div{display:flex;justify-content:space-between;border-bottom:1px solid #444;padding:9px 0;align-items:center}
+dt:before{content:"";display:inline-block;width:10px;height:10px;background:var(--key);margin-right:10px}
+dd{margin:0;font-variant-numeric:tabular-nums}
+#goal{font-weight:bold}
+#strategy{border-left:3px solid #e43441;padding-left:14px}
+#warning{color:#ffadb2}
+details{margin-bottom:48px}summary{cursor:pointer;font-weight:bold}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+@media(max-width:420px){.fields{gap:12px}input,select{padding:9px}nav{font-size:14px}}
+</style>
+</head>
+<body>
+<nav><a href="index.html">Beyond 140.6</a><a href="scratch.html">Race journal ↗</a></nav>
+<main>
+<h1>Race strategy <span>simulator</span></h1>
+<p>Plan 2.4 miles in the water, 112 on the bike and 26.2 on foot. Change any split to update your finish.</p>
+<div class="layout">
+<form id="plan">
+<div class="fields">
+<label>Swim (mm:ss)<input id="swim" value="02:00" required></label>
+<label>Swim unit<select id="unit"><option value="1760">100 yards</option><option value="1609.344">100 meters</option></select></label>
+<label>Bike (mph)<input type="number" min="1" max="60" step="any" id="bike" value="18" required></label>
+<label>Run (mm:ss / mile)<input id="run" value="10:00" required></label>
+<label>T1 (mm:ss)<input id="t1" value="08:00" required></label>
+<label>T2 (mm:ss)<input id="t2" value="05:00" required></label>
+<label class="wide">Target finish (hh:mm:ss)<input id="target" value="13:00:00" required></label>
+<label class="wide">Race-day scenario<select id="scenario">
+<option value="base">As planned</option>
+<option value="wind">Headwind · 10% lower bike speed</option>
+<option value="heat">Heat · 10% longer run time</option>
+<option value="flat">Flat tire · 12 minutes lost</option>
+</select></label>
+</div>
+<button type="reset">Reset example</button>
+<p>T1 is the swim-to-bike change. T2 is the bike-to-run change. Use minutes and seconds for both.</p>
+</form>
+<section aria-live="polite" aria-label="Race prediction">
+<small>Predicted finish</small>
+<p id="warning"></p>
+<div id="results">
+<h2 id="finish"></h2>
+<p id="goal"></p>
+<div id="chart" aria-hidden="true"></div>
+<dl id="splits"></dl>
+<p id="impact"></p>
+<p id="comparison"></p>
+<p id="strategy"></p>
+</div>
+</section>
+</div>
+<details><summary>How the forecast works</summary>
+<p>Swim and run times equal pace multiplied by distance. Bike time equals distance divided by average speed. Splits round to the nearest second before adding both transitions. The sample paces are illustrative. Only Gavin’s overall time is his official result.</p>
+<p>Scenarios use hypothetical changes, not weather forecasts. The suggested bike speed holds every other split fixed and includes any selected penalty. It is a mathematical estimate, not a recommended effort.</p></details>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const val=id=>el(id).value.trim();
+const form=el('plan');
+// Parse durations, rejecting seconds or clock minutes above 59.
+function seconds(id){
+ const text=val(id);
+ const pattern=id==='target'?/^\d{1,2}:[0-5]\d:[0-5]\d$/:/^\d{1,2}:[0-5]\d$/;
+ return pattern.test(text)?text.split(':').reduce((a,b)=>60*a+Number(b),0):NaN;
+}
+function clock(n){
+ return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':');
+}
+function compare(total,reference,who){
+ const delta=total-reference;
+ return delta===0?'Exactly matches '+who+'.':clock(Math.abs(delta))+(delta>0?' behind ':' ahead of ')+who+'.';
+}
+function update(){
+ const swim=seconds('swim'),run=seconds('run'),speed=Number(val('bike'));
+ const t1=seconds('t1'),t2=seconds('t2'),target=seconds('target');
+ const invalid=!(swim>0 && run>0 && t1>=0 && t2>=0 && target>0 && speed>=1 && speed<=60);
+ el('results').hidden=invalid;
+ el('warning').textContent=invalid?'Use positive paces and target time in the formats shown. Transitions can be 00:00. Bike speed must be 1–60 mph.':'';
+ if(invalid)return;
+ const scenario=val('scenario');
+ const factor=scenario==='wind'?0.9:1,delay=scenario==='flat'?720:0;
+ const ride=112*3600/speed;
+ const legs=[Math.round(swim*2.4*Number(val('unit'))/100),t1,Math.round(ride/factor)+delay,t2,Math.round(run*26.2*(scenario==='heat'?1.1:1))];
+ const total=legs.reduce((a,b)=>a+b);
+ el('finish').textContent=clock(total);
+ el('goal').textContent=compare(total,target,'your goal');
+ el('comparison').textContent=compare(total,13*3600+48*60+45,'Gavin’s Texas finish (13:48:45)');
+ const loss=legs[2]-Math.round(ride)+legs[4]-Math.round(run*26.2);
+ el('impact').textContent=loss?'Scenario adds '+clock(loss)+' to your plan.':'';
+ const labels=['Swim','T1','Bike','T2','Run'],colors=['#68c6dc','#f6c56d','#ff5963','#b89ef3','#f6f5f1'];
+ el('chart').innerHTML=legs.map((n,i)=>'<span style="background:'+colors[i]+';width:'+100*n/total+'%"></span>').join('');
+ el('splits').innerHTML=legs.map((n,i)=>'<div style="--key:'+colors[i]+'"><dt>'+labels[i]+'</dt><dd>'+clock(n)+'</dd></div>').join('');
+ // Solve for average speed before the scenario adjustment.
+ const budget=target-total+legs[2]-delay;
+ const needed=Math.ceil(112*3600*10/(budget*factor))/10;
+ el('strategy').textContent=budget<=0||needed>60?'Your goal is out of reach within the bike speed range at these other splits. Try a later target or change another split.':'To meet your goal with the other splits fixed, plan at least '+Math.max(1,needed).toFixed(1)+' mph on the bike'+(factor<1?' before the headwind adjustment.':'.');
+}
+form.addEventListener('input',update);
+form.addEventListener('submit',e=>{e.preventDefault();update()});
+form.addEventListener('reset',()=>setTimeout(update,0));
+update();
+</script>
+</body>
+</html>

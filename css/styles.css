@@ -1,0 +1,136 @@
+@font-face{font-family:Barlow;src:url(barlow.ttf);font-weight:800;font-style:italic;font-display:swap}
+:root{--ink:#101011;--paper:#f6f5f1;--red:#cd1827;--bright:#ff3946}
+body{background:var(--paper);color:var(--ink);font:17px/1.65 Arial,sans-serif}
+.container{max-width:1320px;padding-inline:5%}
+a{color:inherit;text-underline-offset:5px}
+a:hover{color:#ae1221}
+header,footer,.dark,.hero{color:white;background:var(--ink)}
+header{position:relative;z-index:3;border-bottom:1px solid #ffffff26}
+nav,.links,.brand,.actions{display:flex;align-items:center}
+nav{height:82px;justify-content:space-between}
+.brand,h1,h2,h3,.distance{font:italic 800 1em/.96 Barlow,Impact,sans-serif;text-transform:uppercase}
+.brand{font-size:30px;text-decoration:none;white-space:nowrap}
+.brand i{width:8px;height:25px;transform:skew(-19deg);background:var(--red);box-shadow:11px 0 var(--red),22px 0 var(--red);margin:2px 32px 0 5px}
+.brand span,h1 span,.dark h2 span{color:var(--bright)}
+.links{gap:clamp(22px,3vw,52px)}
+.links a,.menu,.btn,.label,figcaption,.stamp{font:bold 13px/1.35 Arial,sans-serif;text-transform:uppercase;letter-spacing:1.35px;text-decoration:none}
+.links a{padding:10px 0;border-bottom:2px solid transparent}
+.links a:hover,.links [aria-current]{border-color:var(--bright);color:white}
+.menu{display:none}
+.hero{isolation:isolate;position:relative;overflow:hidden;background:#101011}
+.hero .container{padding-block:clamp(64px,6vw,112px)}
+/* The landscape is decorative. A replacement photo can use the same class. */
+.art{position:absolute;right:0;bottom:0;width:70%;height:100%;object-fit:cover;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#101011 30%,transparent 68%);z-index:-1}
+.label,.stamp{display:flex;gap:13px;align-items:center;letter-spacing:2px;font-size:12px}
+.label:before{content:"";width:38px;height:3px;background:var(--red)}
+h1{font-size:clamp(68px,7.6vw,128px);line-height:.91;letter-spacing:-.025em;margin:25px 0}
+.hero p{font-size:clamp(17px,1.42vw,23px);color:#eee;max-width:48%}
+.actions{gap:15px;flex-wrap:wrap;margin-top:34px}
+.btn{padding:18px 24px;border-radius:2px;background:var(--red);color:white;border:1px solid transparent;letter-spacing:1px}
+.btn:hover{background:#ac1020;color:white}
+.btn.outline{background:#10101166;border-color:#aaa}
+.btn.outline:hover{background:white;color:black}
+.btn b{font-size:20px;line-height:0;margin-left:14px}
+.stamp{position:absolute;right:5%;bottom:24px;font-size:10px}
+.stamp:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--bright)}
+.stats{border-bottom:1px solid #cccac5;padding:44px 0}
+.stat{display:flex;align-items:center;justify-content:center;gap:7%;border-left:1px solid #cccac5}
+.stat:first-child{border:0}
+.stat svg{width:23%;max-width:61px;color:var(--red)}
+.distance{font-size:clamp(42px,4.3vw,76px)}
+.stat small{display:block;font:bold 12px Arial;letter-spacing:2px;margin-top:8px}
+.block{padding-block:clamp(60px,7vw,115px)}
+.block+.block{border-top:1px solid #cccac5}
+h2{font-size:clamp(46px,5vw,82px);margin:16px 0 24px;letter-spacing:-.02em}
+h3{font-size:34px;margin-bottom:14px}
+p{max-width:67ch;margin-bottom:1em}
+.grid{margin-top:32px}
+.entry{border-top:2px solid;padding:20px 0 6px}
+.number{color:#a91220;font:bold 13px Arial;letter-spacing:2px;display:block;margin-bottom:20px}
+figure{margin:0}
+/* Photo slots also accept an img element with class photo. */
+.photo{display:grid;place-items:center;width:100%;aspect-ratio:1.48;object-fit:cover;background:repeating-radial-gradient(ellipse at 95% 150%,transparent 0 15px,#ffffff19 16px 17px),#242426;color:white}
+.photo svg{width:27%;height:auto}
+.col-md-4:nth-child(2) .photo{background-color:#a11321}
+figcaption{margin-top:12px;font-size:11px}
+.cardlink{display:block;text-decoration:none}
+.cardlink h3{display:flex;justify-content:space-between;margin-top:20px}
+.cardlink span{color:var(--red)}
+.dark a:hover,footer a:hover{color:var(--bright)}
+.table{--bs-table-bg:transparent;font-size:16px}
+.table th,.table td{padding:15px 8px}
+.table thead{--bs-table-bg:var(--ink);--bs-table-color:white}
+footer{padding-block:42px;border-top:1px solid #444}
+footer a{font-size:15px}
+@media(max-width:767px){
+nav{height:68px}.brand{font-size:25px}
+.menu{display:block;color:white;background:none;border:1px solid #777;padding:9px}
+.links{display:none;position:absolute;top:100%;left:0;width:100%;padding:18px 5%;background:#101011;gap:6px;align-items:start;flex-direction:column}
+.links.open{display:flex}
+.hero .container{padding-block:48px 225px}
+.hero:after{background:linear-gradient(#101011 0 calc(100% - 315px),transparent calc(100% - 145px))}
+.art{width:100%;height:335px}
+h1{font-size:12.7vw}.hero p{max-width:100%}
+.btn{font-size:11px;padding:15px 12px}.btn b{margin-left:4px}
+.actions{gap:8px;margin-top:22px}
+.stat:nth-child(3){border:0}.stat small{font-size:10px}.stats{padding:28px 0}
+.table{font-size:14px}.table td,.table th{padding:10px 4px}
+}
+
+/* About page — athlete profile */
+.journey p{font-size:clamp(17px,1.32vw,20px);line-height:1.78;margin-bottom:1.35em;color:#323234}
+.journey p:last-child{margin-bottom:0}
+.journey h2{margin-bottom:clamp(32px,4vw,64px)}
+.journey h3{margin-bottom:22px;text-wrap:balance}
+.journey img{display:block;width:100%;height:auto}
+.result-panel{padding:clamp(24px,3vw,48px);background:var(--ink);color:var(--paper)}
+.result-panel .distance{margin:18px 0 8px}
+.race-series{margin-block:clamp(56px,7vw,100px)}
+.race-series .label{margin-bottom:24px}
+.finish-quote{display:grid;grid-template-columns:3fr 2fr;align-items:center;gap:6%;color:var(--paper)}
+.finish-quote blockquote{font:italic 800 clamp(54px,6.7vw,108px)/.99 Barlow,Impact,sans-serif;text-transform:uppercase;letter-spacing:-.025em;margin:0 0 32px}
+.finish-quote span{color:var(--bright)}
+.finish-quote img{border-left:6px solid var(--red)}
+@media(min-width:768px){
+  .race-series img{aspect-ratio:2/3;object-fit:cover}
+  .finish-quote>div{padding-block:44px}
+}
+@media(max-width:767px){
+  .finish-quote{grid-template-columns:1fr;gap:36px;padding-top:52px}
+  .finish-quote blockquote{font-size:13vw}
+}
+
+/* About page résumé — section headings stack above entries on small screens. */
+.resume section{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,2.4fr);
+  gap:1rem 4%;
+  padding:2rem 0;
+  border-top:1px solid #bbb9b4;
+}
+.resume h3{color:#a91220;margin:0}
+.resume h4{font-size:1.25rem;font-weight:700;line-height:1.35}
+.resume .role{font-size:.95rem;color:#545457;font-weight:600}
+.resume ul{max-width:67ch;padding-left:1.2rem;margin-bottom:2rem}
+.resume li+li{margin-top:.45rem}
+.resume li::marker{color:var(--red)}
+.resume :is(p,ul):last-child{margin-bottom:0}
+@media(max-width:767px){
+  .resume section{grid-template-columns:1fr;padding:1.5rem 0}
+}
+
+/* Homepage cards share a square frame for portrait and landscape photos. */
+.pillar-photo{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:center 35%}
+
+/* Preserve the full vertical finish photo alongside the introduction. */
+.finish-hero{display:grid;grid-template-columns:58% 42%;align-items:center;max-width:1500px;margin:auto}
+.finish-hero:after{display:none}
+.finish-hero>img{grid-column:2;grid-row:1;width:100%;display:block}
+.finish-hero .container{grid-column:1;grid-row:1;padding:5vw 3vw 5vw 8%;max-width:none}
+.finish-hero p{max-width:none}
+.finish-hero .stamp{background:var(--ink);padding:10px;right:1rem;bottom:1rem}
+@media(max-width:767px){
+ .finish-hero{display:flex;flex-direction:column-reverse}
+ .finish-hero .container{padding:44px 5%}
+}
